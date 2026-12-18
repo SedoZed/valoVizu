@@ -7,13 +7,18 @@
  * sur chacun pris isolément.
  */
 import { JSDOM } from 'jsdom';
+
+/* Les modules de l'outil sont importés par chemin relatif à ce fichier.
+   Ils l'ont été un temps par chemin absolu, ce qui faisait échouer cette suite
+   partout où le dossier n'était pas exactement à l'endroit où elle avait été
+   écrite — un ERR_MODULE_NOT_FOUND qui ne dit rien de l'outil. */
 const dom = new JSDOM('<!DOCTYPE html><body></body>');
 globalThis.document = dom.window.document; globalThis.window = dom.window;
 const mem = {};
 globalThis.localStorage = { getItem: k => mem[k] ?? null, setItem: (k,v)=>{mem[k]=String(v);}, removeItem: k=>{delete mem[k];} };
 
-const { etatVide, retenus, effectifs, comptesFacette } = await import('/home/claude/valo/js/core/selection.js');
-const { regrouper } = await import('/home/claude/valo/js/core/groupe.js');
+const { etatVide, retenus, effectifs, comptesFacette } = await import('../js/core/selection.js');
+const { regrouper } = await import('../js/core/groupe.js');
 
 let ok=0, ko=0;
 const t=(n,c,d)=>{c?ok++:(ko++,console.log('  ÉCHEC:',n,d!==undefined?JSON.stringify(d):''));};
@@ -82,7 +87,7 @@ ok++;
    Le cas signalé : après masquage de la valeur dominante, « Autres » devient
    le plus grand effectif et écrase toutes les barres réelles. L'échelle doit
    se caler sur les valeurs détaillées. */
-const { barresHorizontales, colonnes } = await import('/home/claude/valo/js/ui/graphique.js');
+const { barresHorizontales, colonnes } = await import('../js/ui/graphique.js');
 
 const lignesEcrasees = [
   { valeur:'A', effectif:46 }, { valeur:'B', effectif:38 }, { valeur:'C', effectif:26 },
@@ -123,7 +128,7 @@ t('regroupement modeste : proportion respectée',
   Math.abs(largeursE[1] / largeursE[0] - 0.2) < 0.02, largeursE);
 
 /* ── Bulles temporelles et frise ────────────────────────────────────── */
-const { bullesTemporelles, frise } = await import('/home/claude/valo/js/ui/graphique.js');
+const { bullesTemporelles, frise } = await import('../js/ui/graphique.js');
 
 const entites = [{valeur:'P1',effectif:30},{valeur:'P2',effectif:10},
                  {valeur:'Autres',effectif:5,autres:true}];
@@ -196,7 +201,7 @@ t('période nulle : segment tout de même visible',
   +instant.querySelector('.frise-segment').getAttribute('width') >= 2);
 
 /* ── Constellation ──────────────────────────────────────────────────── */
-const { disposerConstellation } = await import('/home/claude/valo/js/ui/constellation.js');
+const { disposerConstellation } = await import('../js/ui/constellation.js');
 
 const polesC = [{valeur:'L1',effectif:20},{valeur:'L2',effectif:10},{valeur:'L3',effectif:2}];
 const indC = [
@@ -259,7 +264,7 @@ t('pôle inconnu ignoré',
     .individus[0].isole === true);
 
 /* ── Simulation de forces ───────────────────────────────────────────── */
-const { Simulation } = await import('/home/claude/valo/js/ui/physique.js');
+const { Simulation } = await import('../js/ui/physique.js');
 
 /* Le jeu d'essai reprend les proportions réelles : trente-cinq groupes et
    sept cents membres. Une simulation qui se comporte bien sur dix nœuds ne
@@ -420,7 +425,7 @@ t('nœuds superposés séparés',
 
 /* ── Enveloppes ─────────────────────────────────────────────────────── */
 const { enveloppeConvexe, dilater, cheminArrondi } =
-  await import('/home/claude/valo/js/ui/enveloppe.js');
+  await import('../js/ui/enveloppe.js');
 
 const carre = [[0,0],[10,0],[10,10],[0,10],[5,5]];
 const env = enveloppeConvexe(carre);
@@ -456,7 +461,7 @@ t('chemin comportant des courbes', cheminArrondi(dilatee).includes('Q'));
 t('enveloppe absente : chemin vide', cheminArrondi(null) === '');
 
 /* Groupes trop petits pour une enveloppe : un cercle en tient lieu. */
-const { cercleEnglobant } = await import('/home/claude/valo/js/ui/enveloppe.js');
+const { cercleEnglobant } = await import('../js/ui/enveloppe.js');
 t('un seul point : cercle tracé',
   cercleEnglobant([[100, 100]]).startsWith('M') && cercleEnglobant([[100, 100]]).endsWith('Z'));
 t('deux points : cercle tracé',
@@ -472,7 +477,7 @@ t('rayon suffisant pour contenir les points',
 
 /* ── Pavage des groupes ─────────────────────────────────────────────── */
 const { disposerConstellation: disposerC } =
-  await import('/home/claude/valo/js/ui/constellation.js');
+  await import('../js/ui/constellation.js');
 
 /* Les proportions réelles : trente-cinq laboratoires, sept cents chercheurs. */
 const effectifsReels = [49,48,45,45,45,42,38,32,27,26,26,24,21,19,18,18,18,17,
@@ -535,7 +540,7 @@ t('aucun pôle', disposerC([], membresReels, {}).individus.length === membresRee
 t('aucun membre', disposerC(polesReels, [], {}).poles.length === 35);
 
 /* ── Distinction des couleurs ───────────────────────────────────────── */
-const { attribuerCouleurs } = await import('/home/claude/valo/js/ui/graphique.js');
+const { attribuerCouleurs } = await import('../js/ui/graphique.js');
 
 /* Le cas signalé : deux types de partenaires recevaient la même teinte, et la
    couleur cessait de distinguer ce qu'on lui demandait de distinguer. */
@@ -566,7 +571,7 @@ t('valeurs vides écartées', attribuerCouleurs(['', null, 'A']).size === 1);
 
 /* ── Barres empilées ────────────────────────────────────────────────── */
 const { barresEmpilees, colonnesEmpilees } =
-  await import('/home/claude/valo/js/ui/graphique.js');
+  await import('../js/ui/graphique.js');
 
 const lignesEmp = [
   { valeur:'CEMTI', effectif:24, segments:{ MCF:14, PR:6, 'PRAG':4 } },
@@ -633,7 +638,7 @@ t('série vide', barresEmpilees({
 
 /* ── Contraste des séries empilées ──────────────────────────────────── */
 const { attribuerCouleursContrastees, maximumUtile, horsEchelle } =
-  await import('/home/claude/valo/js/ui/graphique.js');
+  await import('../js/ui/graphique.js');
 
 const ecartTeintes = (a, b) => {
   const p = h => [0,2,4].map(i => parseInt(h.slice(1+i,3+i), 16));
@@ -701,7 +706,7 @@ t('absence et regroupement bornés à la piste',
   largeursEnorme);
 
 /* ── Regroupements reconnus par leur nom ────────────────────────────── */
-const { estRegroupement } = await import('/home/claude/valo/js/ui/graphique.js');
+const { estRegroupement } = await import('../js/ui/graphique.js');
 
 /* Une ligne signale un regroupement par un drapeau, mais une série n'a que
    son nom : c'est ce qui faisait passer « Autres » pour un statut ordinaire
@@ -792,7 +797,7 @@ t('teintes valides après nuançage',
   [...trente.values()].every(c => /^#[0-9a-f]{6}$/i.test(c)));
 
 /* ── Nuage de mots ──────────────────────────────────────────────────── */
-const { nuageMots } = await import('/home/claude/valo/js/ui/graphique.js');
+const { nuageMots } = await import('../js/ui/graphique.js');
 
 const termes = Array.from({length:45},(_,i)=>({
   valeur: 'terme ' + String.fromCharCode(97 + (i % 26)) + i,
@@ -949,7 +954,7 @@ t('colonnes simples : rien ne sort du cadre',
    le même : exclure une valeur de l'échelle sans borner son dessin. Le
    contrôle porte donc sur toutes les figures à la fois. */
 const { bullesTemporelles: bulles2, nuageMots: nuage2, frise: frise2 } =
-  await import('/home/claude/valo/js/ui/graphique.js');
+  await import('../js/ui/graphique.js');
 
 /* Bulles : une cellule bien au-delà du maximum comparable. */
 const svgBulleDeb = bulles2({
@@ -1005,7 +1010,7 @@ t('réseau : tout reste dans le cadre',
 const { colonnesMontants: colM, barresMontants: barM, volumeValeur: volM,
         cumulTemporel: cumM, bandeDispersion: bandeM,
         classementMontants: classeM, concentration: concM } =
-  await import('/home/claude/valo/js/ui/montants.js');
+  await import('../js/ui/montants.js');
 
 const attributsNaN = svg => {
   const fautifs = [];
@@ -1068,7 +1073,7 @@ t('colonnes de montants : chaque colonne porte son nombre d’opérations',
 /* Les graduations d'un axe portent une seule unité. Elles sortaient en « 0 »,
    « 5 000 € », « 10 k€ », « 15 k€ » : l'œil devait convertir pour comparer deux
    repères voisins. */
-const { graduationsMontant } = await import('/home/claude/valo/js/ui/montants.js');
+const { graduationsMontant } = await import('../js/ui/montants.js');
 const uniforme = svg => {
   const suffixes = new Set([...svg.querySelectorAll('.figure-axe')]
     .map(e => (e.textContent.match(/(M€|k€|€)$/) || [])[1])
@@ -1239,7 +1244,7 @@ t('bande : une sélection vide reste dessinable',
    le masquage de l'université elle-même, côté partenaires, le produit d'office.
    Le panneau est rendu pour de vrai : c'est l'agrégation qu'on vérifie, pas
    une phrase recopiée. */
-const { Figures } = await import('/home/claude/valo/js/panels/figures.js');
+const { Figures } = await import('../js/panels/figures.js');
 const rendreMontants = (opes, etatF, maille) => {
   const hote = document.createElement('div');
   const figs = new Figures(hote, {
@@ -1284,7 +1289,7 @@ t('maille à valeur unique : aucun écart annoncé',
 /* La concentration s'affiche comme indicateur, et seulement au-delà de dix
    montants : sur quatre contrats, « les 10 % les plus gros » désigne un seul
    contrat et l'énoncé ne veut rien dire. */
-const { rendreIndicateurs } = await import('/home/claude/valo/js/panels/indicateurs.js');
+const { rendreIndicateurs } = await import('../js/panels/indicateurs.js');
 const etatInd = etatVide();
 const opesArgent = n => Array.from({ length: n }, (_, i) => ({
   id: i, kind: 'ope', titre: 'O' + i, annee: '2022', labos: ['L'], ecs: [],

@@ -15,50 +15,6 @@ invalidées et rechargées depuis l'API au premier affichage.
 
 ---
 
-## [1.0.4] — 2026-10-22
-
-### Modifié
-
-- **Le menu des outils se présente comme celui des deux autres applications**
-  de la suite : en-tête « Outils », pastille et émoji devant chaque entrée,
-  ligne de version en bas. C'est l'élément que les trois outils ont en commun ;
-  il ne doit pas se présenter différemment de l'un à l'autre.
-- **L'application courante est marquée par un fond neutre et une pastille
-  Raspberry**, et non plus par un filet vertical. Ce filet avait été préféré
-  parce qu'un fond teinté se confondait avec celui de l'entrée au clavier — le
-  panneau met la mise au point sur le premier lien à l'ouverture. La confusion
-  ne peut plus se produire : les deux fonds ne sont plus de la même famille,
-  `--filet-doux` étant un gris chaud quand le survol et le focus portent
-  `--signal-2`, un rose pâle, et la pastille Raspberry n'appartenant qu'à
-  l'entrée courante.
-- La note « vous êtes ici » disparaît, devenue redondante avec le fond et la
-  pastille. Celle de l'instance Omeka S est conservée : « instance » dit
-  quelque chose que rien d'autre ne dit.
-
-### Ajouté
-
-- **Une constante `VERSION`** dans `js/ui/outils.js`, affichée au bas du menu.
-  Elle ne vivait jusqu'ici que dans ce journal. **À reprendre à chaque entrée :
-  rien ne la vérifie automatiquement.**
-
-## [1.0.3] — 2026-10-20
-
-### Modifié
-
-- **Le bouton des outils est ancré au bord gauche du bandeau**, et non plus au
-  début du bloc centré. Chaque application de la suite centre son en-tête sur
-  la largeur de son propre contenu — 1440 px ici, 960 ailleurs — si bien que le
-  bouton se déplaçait de près de deux cents pixels au passage de l'une à
-  l'autre, et d'autant plus que l'écran était large. Il se trouve désormais au
-  même pixel partout.
-  Il est posé à 18 px du haut plutôt que centré verticalement : les bandeaux
-  n'ont pas la même hauteur, et celui de cet outil grandit sous 1100 px quand
-  ses onglets reviennent à la ligne. Un bouton centré se serait décalé
-  d'autant.
-  **Le titre ne bouge pas** : le rembourrage gauche du bloc centré reprend
-  exactement la place que le bouton occupait dans le flux — 24 de marge, 34 de
-  bouton, 28 d'écart.
-
 ## [1.0.2] — 2026-10-20
 
 ### Modifié
